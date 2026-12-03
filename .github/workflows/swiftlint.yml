@@ -1,0 +1,47 @@
+name: SwiftLint
+
+# Its own workflow so it can be path-filtered: SwiftLint needs a macOS runner,
+# and those are scarce on GitHub-hosted runners, so skip it when no Swift or
+# SwiftLint config changed.
+
+on:
+  push:
+    branches:
+      - main
+      - release/**
+    paths:
+      - "**.swift"
+      - "**/.swiftlint.yml"
+      - .github/workflows/swiftlint.yml
+  pull_request:
+    branches:
+      - main
+      - release/**
+    paths:
+      - "**.swift"
+      - "**/.swiftlint.yml"
+      - .github/workflows/swiftlint.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  swiftlint:
+    name: SwiftLint
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint
+        run: >
+          swift package plugin --allow-writing-to-package-directory
+          swiftlint -- lint
+          --strict
+          --reporter github-actions-logging
