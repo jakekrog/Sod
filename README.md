@@ -172,12 +172,12 @@ plus a synchronous JS call. Your Zod bundle adds ~320 KB to your app; a
 ## Development
 
 ```bash
-swift test          # requires no Node toolchain
+npm install         # once; swift test needs it (see below)
+swift test
 swift package plugin --allow-writing-to-package-directory swiftlint -- lint --strict
-npm install         # only for sod-build
 npm run lint        # oxlint
 npm run fmt:check   # oxfmt
-npm run build       # regenerates Tests/SodTests/Fixtures/
+npm run build       # writes the bundles to Generated/Sod/ for inspection
 pre-commit run --all-files   # optional; hooks also run on git commit
 ```
 
@@ -185,9 +185,10 @@ Install [pre-commit](https://pre-commit.com/) once with `brew bundle &&
 pre-commit install` (after `npm install`) to run SwiftLint, oxlint, and oxfmt
 before each commit. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Test fixtures under `Tests/SodTests/Fixtures/` are checked in deliberately, so
-`swift test` needs no Node toolchain. `sod-build` regenerates them from
-`fixtures/*.ts` via `sod.config.js`.
+No built Zod is committed, not even for tests. The `SodTestFixtures` build tool
+plugin runs `sod-build` on `fixtures/*.ts` via `sod.config.js` as part of
+`swift test`, against the Zod in `node_modules`. It reruns only when those
+inputs change. Consumers never run it.
 
 The suite runs a **bundler-compiled** fixture, not only hand-written JS: a
 hand-written fixture can't tell you whether real bundler output loads — it

@@ -6,7 +6,7 @@
   ],
   "type": "module",
   "scripts": {
-    "postinstall": "npm run build --workspace sod-build",
+    "postinstall": "node -p process.execPath > node_modules/.sod-node-path && npm run build --workspace sod-build",
     "prebuild": "npm run build --workspace sod-build",
     "build": "node ./npm/dist/cli.js build",
     "fmt": "oxfmt",

@@ -152,13 +152,17 @@ is published separately — run the Release workflow after the GitHub Release is
 ## Development
 
 ```bash
-swift test          # no Node toolchain required
+npm install         # once; swift test generates its fixtures with sod-build
+swift test
 swift package plugin --allow-writing-to-package-directory swiftlint -- lint --strict
-npm install         # only for sod-build
 npm run lint        # oxlint
 npm run fmt:check   # oxfmt
-npm run build       # regenerates Tests/SodTests/Fixtures/
+npm run build       # writes the bundles to Generated/Sod/ for inspection
 ```
+
+Test fixtures aren't committed. The `SodTestFixtures` build tool plugin
+generates them during `swift test` with the Node that ran `npm install`, so
+rerun `npm install` after switching Node versions.
 
 ### Pre-commit hooks
 

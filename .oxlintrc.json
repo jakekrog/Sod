@@ -8,5 +8,5 @@
     "builtin": true,
     "node": true
   },
-  "ignorePatterns": ["Tests/SodTests/Fixtures/**", "Sources/Sod/Resources/**", ".cursor/**"]
+  "ignorePatterns": ["Generated/**", "Sources/Sod/Resources/**", ".cursor/**"]
 }

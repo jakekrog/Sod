@@ -27,15 +27,17 @@ let package = Package(
             name: "SodTests",
             dependencies: ["Sod"],
             path: "Tests/SodTests",
-            // Compiled from fixtures/*.ts by `sod-build` via
-            // sod.config.js, so the suite exercises real bundler output rather
-            // than only hand-written JS. Committed, so `swift test` needs no
-            // Node toolchain.
-            resources: [
-                .copy("Fixtures/zod.bundle.js"),
-                .copy("Fixtures/zod.bundle.version"),
-                .copy("Fixtures/schemas.bundle.js"),
-            ]
+            // zod.bundle.js, zod.bundle.version and schemas.bundle.js are
+            // compiled from fixtures/*.ts by `sod-build` at build time, against
+            // the Zod that `npm install` put in node_modules. The suite
+            // exercises real bundler output, and no built Zod is committed.
+            plugins: [.plugin(name: "SodTestFixtures")]
+        ),
+        // Not a product: consumers never see or run it.
+        .plugin(
+            name: "SodTestFixtures",
+            capability: .buildTool(),
+            path: "Plugins/SodTestFixtures"
         ),
     ]
 )

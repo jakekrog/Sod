@@ -1,5 +1,6 @@
 included:
   - Package.swift
+  - Plugins
   - Sources
   - Tests
 
