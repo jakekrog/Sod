@@ -10,10 +10,10 @@ updates:
         patterns:
           - "*"
 
-  # Reads `image:` keys in workflow files (its Kubernetes YAML support), which
-  # covers the SwiftLint job's container. Needs the long `container: image:` form.
+  # The SwiftLint image CI lints with. Dependabot can't see images in workflow
+  # files, so the version lives in a Dockerfile that's never built.
   - package-ecosystem: docker
-    directory: /.github/workflows
+    directory: /.github/swiftlint
     schedule:
       interval: weekly
 
