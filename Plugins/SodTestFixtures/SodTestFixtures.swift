@@ -76,22 +76,19 @@ struct SodTestFixtures: BuildToolPlugin {
         )
     }
 
-    /// The Node that ran `npm install`, as recorded by the root `postinstall`.
+    /// The Node that ran `npm install`, which the root `postinstall` symlinks
+    /// as `node_modules/.sod-node`.
     ///
     /// Plugins can't search the user's PATH (`context.tool(named:)` only sees
     /// the toolchain), and Xcode's PATH wouldn't include version managers such
-    /// as nvm anyway. The recorded path works everywhere, and it's the same Node
-    /// that installed node_modules.
+    /// as nvm anyway. The symlink works everywhere, and it's the same Node that
+    /// installed node_modules.
     private func node(packageDir: URL) throws -> URL {
-        let recordFile = packageDir.appending(components: "node_modules", ".sod-node-path")
-        guard
-            let recorded = try? String(contentsOf: recordFile, encoding: .utf8)
-                .trimmingCharacters(in: .whitespacesAndNewlines),
-            FileManager.default.isExecutableFile(atPath: recorded)
-        else {
-            throw PluginError.nodeNotRecorded(recordFile: recordFile.path)
+        let link = packageDir.appending(components: "node_modules", ".sod-node")
+        guard FileManager.default.isExecutableFile(atPath: link.path) else {
+            throw PluginError.nodeNotLinked(link: link.path)
         }
-        return URL(fileURLWithPath: recorded)
+        return link
     }
 
     private func files(in directory: URL) throws -> [URL] {
@@ -103,16 +100,16 @@ struct SodTestFixtures: BuildToolPlugin {
 
 enum PluginError: Error, CustomStringConvertible {
     case notInstalled(missing: String)
-    case nodeNotRecorded(recordFile: String)
+    case nodeNotLinked(link: String)
 
     var description: String {
         switch self {
         case let .notInstalled(missing):
             "SodTests generates its fixtures with sod-build, but \(missing) is missing. "
                 + "Run `npm install` at the package root."
-        case let .nodeNotRecorded(recordFile):
-            "SodTests generates its fixtures with the Node that ran `npm install`, but \(recordFile) "
-                + "is missing or names a Node that no longer exists (after switching Node versions, say). "
+        case let .nodeNotLinked(link):
+            "SodTests generates its fixtures with the Node that ran `npm install`, but \(link) "
+                + "is missing or points to a Node that no longer exists (after switching Node versions, say). "
                 + "Run `npm install` at the package root."
         }
     }
