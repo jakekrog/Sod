@@ -34,7 +34,7 @@ jobs:
 
       # The SodTestFixtures plugin generates the test fixtures with sod-build.
       - name: Set up Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
 
