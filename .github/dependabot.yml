@@ -10,13 +10,6 @@ updates:
         patterns:
           - "*"
 
-  # The SwiftLint image CI lints with. Dependabot can't see images in workflow
-  # files, so the version lives in a Dockerfile that's never built.
-  - package-ecosystem: docker
-    directory: /.github/swiftlint
-    schedule:
-      interval: weekly
-
   - package-ecosystem: npm
     directory: /
     schedule:
