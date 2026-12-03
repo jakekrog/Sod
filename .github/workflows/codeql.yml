@@ -18,7 +18,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Only the newest commit's analysis matters, on PRs and on main alike.
+  cancel-in-progress: true
 
 permissions:
   contents: read
