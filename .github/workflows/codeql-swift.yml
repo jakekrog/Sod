@@ -1,9 +1,10 @@
 name: CodeQL (Swift)
 
-# Swift analysis needs a macOS build, so pull requests only run it when Swift
+# Swift analysis needs a macOS build under CodeQL's tracer, which costs ~9
+# minutes before the build even starts, so pull requests only run it when Swift
 # changes. Pushes and the weekly schedule always run it, keeping main's baseline
-# current. Builds with `swift build` rather than CodeQL's autobuild, which spent
-# ~9 minutes before even starting the build.
+# current. Builds only the shipped Sod product: SwiftLint's plugins and the
+# SodTests fixture plugin have no bearing on what consumers get.
 
 on:
   push:
@@ -51,7 +52,7 @@ jobs:
           build-mode: manual
 
       - name: Build
-        run: swift build
+        run: swift build --product Sod
 
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v4.39.5
