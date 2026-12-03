@@ -46,5 +46,6 @@ jobs:
       - name: Lint
         run: |
           image=$(awk '/^FROM /{print $2}' .github/swiftlint/Dockerfile)
+          # The image's entrypoint is swiftlint, so arguments start at `lint`.
           docker run --rm -v "$PWD:/work" -w /work "$image" \
-            swiftlint lint --strict --reporter github-actions-logging
+            lint --strict --reporter github-actions-logging
