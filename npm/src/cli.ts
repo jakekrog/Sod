@@ -21,6 +21,21 @@ Commands:
 Run \`sod <command> --help\` for command-specific options.
 `;
 
+const BUILD_HELP = `Usage: sod build [options]
+
+Bundle the consumer's Zod into a JavaScriptCore-safe IIFE (globalThis.z), the
+schemas declared in sod.config.js into schemas.bundle.js, and write
+zod.bundle.version.
+
+Options:
+  --out <dir>    Output directory (default: outDir from sod.config.js, else
+                 ./Generated/Sod)
+  --zod <spec>   Zod module specifier or path override (default: the \`zod\`
+                 field from sod.config.js, else "zod")
+  --cwd <dir>    Directory containing sod.config.js (default: current directory)
+  -h, --help
+`;
+
 const BUNDLE_ZOD_HELP = `Usage: sod bundle-zod [options]
 
 Bundle the consumer's Zod into a JavaScriptCore-safe IIFE (globalThis.z) plus a
@@ -36,15 +51,15 @@ Options:
   -h, --help
 `;
 
-interface BundleZodFlags {
+interface Flags {
   out?: string;
   zod?: string;
   cwd?: string;
   help: boolean;
 }
 
-function parseBundleZodFlags(args: string[]): BundleZodFlags {
-  const flags: BundleZodFlags = { help: false };
+function parseFlags(args: string[]): Flags {
+  const flags: Flags = { help: false };
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     const value = (label: string): string => {
@@ -70,15 +85,26 @@ function parseBundleZodFlags(args: string[]): BundleZodFlags {
   return flags;
 }
 
-async function runBuild(): Promise<void> {
-  const { zod, schemas } = await build();
+async function runBuild(args: string[]): Promise<void> {
+  const flags = parseFlags(args);
+  if (flags.help) {
+    console.log(BUILD_HELP);
+    return;
+  }
+
+  const projectDir = resolve(flags.cwd ?? process.cwd());
+  const { zod, schemas } = await build({
+    projectDir,
+    outDir: flags.out === undefined ? undefined : resolve(projectDir, flags.out),
+    zod: flags.zod,
+  });
   console.log(`zod.bundle.js         ${zod.sizeKB} KB  (Zod ${zod.version})`);
   console.log(`zod.bundle.version    ${zod.version}`);
   console.log(`schemas.bundle.js     ${schemas.sizeKB} KB`);
 }
 
 async function runBundleZod(args: string[]): Promise<void> {
-  const flags = parseBundleZodFlags(args);
+  const flags = parseFlags(args);
   if (flags.help) {
     console.log(BUNDLE_ZOD_HELP);
     return;
@@ -115,7 +141,7 @@ if (command === undefined || command === "--help" || command === "-h") {
 
 try {
   if (command === "build") {
-    await runBuild();
+    await runBuild(rest);
   } else if (command === "bundle-zod") {
     await runBundleZod(rest);
   } else {

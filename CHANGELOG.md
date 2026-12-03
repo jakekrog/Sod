@@ -7,6 +7,15 @@ Plain SemVer. Each release records notable API changes.
 ### Added
 
 - `sod bundle-zod` — Zod-only CLI command (will ship as 0.3.0).
+- `sod build --out <dir> --cwd <dir> --zod <spec>` — the same overrides as
+  `sod bundle-zod`; `build()` accepts `outDir` and `zod`.
+
+### Changed
+
+- Test fixtures are generated at build time by a SwiftPM build tool plugin
+  instead of being committed, so the repository no longer carries a built Zod.
+  Running the Swift tests now requires `npm install` first. Consumers are
+  unaffected.
 
 ## [0.2.0] — 2026-08-20
 

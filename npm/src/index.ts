@@ -12,8 +12,22 @@ export interface BuildResult {
   config: SodConfig;
 }
 
-export async function build(options: { projectDir?: string } = {}): Promise<BuildResult> {
-  const config = await loadConfig(options.projectDir);
+export interface BuildOptions {
+  /** Directory containing sod.config.js (default: current directory) */
+  projectDir?: string;
+  /** Absolute output directory; overrides `outDir` from sod.config.js */
+  outDir?: string;
+  /** Zod module specifier or path; overrides `zod` from sod.config.js */
+  zod?: string;
+}
+
+export async function build(options: BuildOptions = {}): Promise<BuildResult> {
+  const loaded = await loadConfig(options.projectDir);
+  const config: SodConfig = {
+    ...loaded,
+    outDir: options.outDir ?? loaded.outDir,
+    zod: options.zod ?? loaded.zod,
+  };
   mkdirSync(config.outDir, { recursive: true });
 
   const zod = await bundleZod({

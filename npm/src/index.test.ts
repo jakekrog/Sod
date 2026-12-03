@@ -65,4 +65,20 @@ describe("build", () => {
     expect(readFileSync(result.zod.versionPath, "utf8").trim().length).toBeGreaterThan(0);
     expect(readFileSync(result.schemas.schemasPath, "utf8")).toContain("globalThis.__sodSchemas");
   });
+
+  it("writes to an outDir override instead of the configured outDir", async () => {
+    const projectDir = tempProject();
+    const outDir = join(projectDir, "override");
+
+    const result = await build({ projectDir, outDir });
+
+    expect(result.config.outDir).toBe(outDir);
+    expect(result.zod.zodPath).toBe(join(outDir, "zod.bundle.js"));
+    expect(result.zod.versionPath).toBe(join(outDir, "zod.bundle.version"));
+    expect(result.schemas.schemasPath).toBe(join(outDir, "schemas.bundle.js"));
+    for (const file of ["zod.bundle.js", "zod.bundle.version", "schemas.bundle.js"]) {
+      expect(existsSync(join(outDir, file))).toBe(true);
+    }
+    expect(existsSync(join(projectDir, "generated"))).toBe(false);
+  });
 });

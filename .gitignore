@@ -4,11 +4,14 @@
 *.xcodeproj
 Package.resolved
 
-# Build-time only, for `sod-build`. Test fixtures under Tests/SodTests/Fixtures/
-# are checked in on purpose so consumers (and `swift test`) need no Node toolchain.
+# Build-time only, for `sod-build`. SodTests' fixtures are generated into .build/
+# by the SodTestFixtures plugin, so no built Zod is ever committed.
 node_modules/
 package-lock.json
 npm/dist/
+
+# `npm run build` output (sod.config.js's default outDir), for inspecting bundles.
+/Generated/
 
 # Turbo's per-package run cache. Standalone Sod builds with tsdown, but when this
 # package is consumed as a submodule inside a Turborepo monorepo, `turbo run build`

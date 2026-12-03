@@ -5,5 +5,4 @@ export default {
     Webhook: "./fixtures/webhook.ts",
     Profile: "./fixtures/profile.ts",
   },
-  outDir: "./Tests/SodTests/Fixtures",
 };
