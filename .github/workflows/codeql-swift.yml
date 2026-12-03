@@ -4,9 +4,8 @@ name: CodeQL (Swift)
 # minutes before the build even starts, so pushes and pull requests only run it
 # when Swift changes: main's results stay valid until then. The weekly schedule
 # re-scans with CodeQL's latest queries. Builds only the shipped Sod target, so
-# SodTests and SwiftLint's plugins aren't compiled. SwiftPM still compiles and
-# runs the SodTests fixture plugin while planning any build, so CodeQL analyzes
-# that too.
+# SodTests isn't compiled. SwiftPM still compiles and runs the SodTests fixture
+# plugin while planning any build, so CodeQL analyzes that too.
 
 on:
   push:

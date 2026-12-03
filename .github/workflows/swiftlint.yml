@@ -1,8 +1,10 @@
 name: SwiftLint
 
-# Its own workflow so it can be path-filtered: SwiftLint needs a macOS runner,
-# and those are scarce on GitHub-hosted runners, so skip it when no Swift or
-# SwiftLint config changed.
+# Its own workflow so it can be path-filtered: skip it when no Swift or
+# SwiftLint config changed. Runs SwiftLint's official Linux image, so linting
+# needs neither a macOS runner nor a Swift build. The image tag is the pinned
+# SwiftLint version; locally, SwiftLint comes from the Brewfile. Keep the long
+# `image:` form: Dependabot's docker entry finds images by that key.
 
 on:
   push:
@@ -32,7 +34,9 @@ permissions:
 jobs:
   swiftlint:
     name: SwiftLint
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/realm/swiftlint:0.65.1@sha256:f47e083201e47a136cda5ae847595bfe00226c444ca226fa74fa5dc648a9b057
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -40,8 +44,4 @@ jobs:
           persist-credentials: false
 
       - name: Lint
-        run: >
-          swift package plugin --allow-writing-to-package-directory
-          swiftlint -- lint
-          --strict
-          --reporter github-actions-logging
+        run: swiftlint lint --strict --reporter github-actions-logging
