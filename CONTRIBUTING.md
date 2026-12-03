@@ -154,7 +154,7 @@ is published separately — run the Release workflow after the GitHub Release is
 ```bash
 npm install         # once; swift test generates its fixtures with sod-build
 swift test
-swift package plugin --allow-writing-to-package-directory swiftlint -- lint --strict
+swiftlint lint --strict  # from the Brewfile
 npm run lint        # oxlint
 npm run fmt:check   # oxfmt
 npm run build       # writes the bundles to Generated/Sod/ for inspection
@@ -167,13 +167,16 @@ rerun `npm install` after switching Node versions.
 ### Pre-commit hooks
 
 [pre-commit](https://pre-commit.com/) runs the same linters as CI before each
-commit. Linter versions come from `Package.swift` (SwiftLint) and
-`package.json` (oxlint, oxfmt) — not separate pins in `.pre-commit-config.yaml`.
+commit, using your installed tools rather than separate pins in
+`.pre-commit-config.yaml`. oxlint and oxfmt versions come from `package.json`.
+SwiftLint comes from the Brewfile, and CI pins its version through the image tag
+in `.github/workflows/swiftlint.yml`. If your local SwiftLint and CI disagree,
+CI wins: `brew upgrade swiftlint`, or bump the tag.
 
 One-time setup:
 
 ```bash
-brew bundle            # installs pre-commit from Brewfile
+brew bundle            # installs pre-commit and SwiftLint from Brewfile
 npm install            # required for oxlint / oxfmt hooks
 pre-commit install
 ```

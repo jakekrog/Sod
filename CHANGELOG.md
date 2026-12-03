@@ -16,6 +16,9 @@ Plain SemVer. Each release records notable API changes.
   instead of being committed, so the repository no longer carries a built Zod.
   Running the Swift tests now requires `npm install` first. Consumers are
   unaffected.
+- `Package.swift` no longer depends on SwiftLintPlugins. CI lints with
+  SwiftLint's official Linux image (0.65.1), and contributors install SwiftLint
+  from the Brewfile.
 
 ## [0.2.0] — 2026-08-20
 

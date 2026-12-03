@@ -174,7 +174,7 @@ plus a synchronous JS call. Your Zod bundle adds ~320 KB to your app; a
 ```bash
 npm install         # once; swift test needs it (see below)
 swift test
-swift package plugin --allow-writing-to-package-directory swiftlint -- lint --strict
+swiftlint lint --strict  # from the Brewfile
 npm run lint        # oxlint
 npm run fmt:check   # oxfmt
 npm run build       # writes the bundles to Generated/Sod/ for inspection
