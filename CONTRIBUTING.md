@@ -169,9 +169,10 @@ rerun `npm install` after switching Node versions.
 [pre-commit](https://pre-commit.com/) runs the same linters as CI before each
 commit, using your installed tools rather than separate pins in
 `.pre-commit-config.yaml`. oxlint and oxfmt versions come from `package.json`.
-SwiftLint comes from the Brewfile, and CI pins its version through the image tag
-in `.github/workflows/swiftlint.yml`. If your local SwiftLint and CI disagree,
-CI wins: `brew upgrade swiftlint`, or bump the tag.
+SwiftLint comes from the Brewfile. CI pins its version in
+`.github/swiftlint/Dockerfile`, which Dependabot keeps current. If your local
+SwiftLint and CI disagree, CI wins: `brew upgrade swiftlint`, or wait for
+Dependabot's bump.
 
 One-time setup:
 
