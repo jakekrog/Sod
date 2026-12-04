@@ -31,7 +31,7 @@ export default {
 Run the build:
 
 ```bash
-npx sod build
+npx sod-build build
 ```
 
 This writes three files to `outDir`:
@@ -46,16 +46,18 @@ Add those files to your Xcode target (or load them at runtime). Pass the Zod bun
 
 ## CLI
 
-### `sod build`
+The command is `sod-build`, and it is also installed as `sod`. Use `npx sod-build`: npm has an unrelated package named `sod`, so `npx sod` can run that one in a project that doesn't have `sod-build` installed.
+
+### `sod-build build`
 
 Bundles the Zod runtime, your schemas, and the version file from `sod.config.js` (schemas required).
 
-### `sod bundle-zod`
+### `sod-build bundle-zod`
 
 Bundles only the Zod runtime (`zod.bundle.js` + `zod.bundle.version`). No schemas and no `sod.config.js` required — useful when you bundle your own schemas or only need the on-device Zod runtime.
 
 ```bash
-npx sod bundle-zod --out ./Generated/Sod
+npx sod-build bundle-zod --out ./Generated/Sod
 ```
 
 Options:
@@ -68,7 +70,7 @@ Options:
 
 ### Bundling schemas yourself?
 
-If you have a custom schema bundler (e.g. per-leaf bundles in a monorepo), use `sod bundle-zod` for the Zod half, or call `bundleZod()` programmatically:
+If you have a custom schema bundler (e.g. per-leaf bundles in a monorepo), use `sod-build bundle-zod` for the Zod half, or call `bundleZod()` programmatically:
 
 ```js
 import { bundleZod } from "sod-build";
@@ -113,7 +115,7 @@ console.log(zod.version, zod.sizeKB, schemas.sizeKB);
 
 ## Requirements
 
-- Node.js 18+
+- Node.js 22+
 
 ## License
 

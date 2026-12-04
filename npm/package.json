@@ -27,7 +27,8 @@
     "directory": "npm"
   },
   "bin": {
-    "sod": "dist/cli.js"
+    "sod": "dist/cli.js",
+    "sod-build": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -64,6 +65,6 @@
     "zod": ">=4.0.0"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   }
 }

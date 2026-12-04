@@ -9,6 +9,8 @@ Plain SemVer. Each release records notable API changes.
 - `sod bundle-zod` — Zod-only CLI command (will ship as 0.3.0).
 - `sod build --out <dir> --cwd <dir> --zod <spec>` — the same overrides as
   `sod bundle-zod`; `build()` accepts `outDir` and `zod`.
+- `sod-build` is installed as a `sod-build` command as well as `sod`. The docs
+  now use `npx sod-build`, since npm has an unrelated package named `sod`.
 
 ### Changed
 
@@ -19,6 +21,15 @@ Plain SemVer. Each release records notable API changes.
 - `Package.swift` no longer depends on SwiftLintPlugins. CI lints with
   SwiftLint's official Linux image (0.65.1), and contributors install SwiftLint
   from the Brewfile.
+- **Breaking (`sod-build`):** requires Node.js 22 or later. Node 18 and 20 are
+  past end of life and were never tested.
+
+### Fixed
+
+- `sod-build` accepts schema names that aren't JavaScript identifiers, such as
+  `Order-V2`, and explains an export name that isn't one instead of failing
+  with an esbuild syntax error.
+- `sod-build` removes its temporary directory after bundling schemas.
 
 ## [0.2.0] — 2026-08-20
 

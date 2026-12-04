@@ -2,14 +2,14 @@
 /**
  * CLI for `sod-build`.
  *
- *   sod build         zod.bundle.js + schemas.bundle.js + zod.bundle.version
- *   sod bundle-zod    zod.bundle.js + zod.bundle.version only
+ *   sod-build build         zod.bundle.js + schemas.bundle.js + zod.bundle.version
+ *   sod-build bundle-zod    zod.bundle.js + zod.bundle.version only
  */
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { build, bundleZod, findConfig, loadConfig } from "./index.ts";
 
-const GENERAL_HELP = `Usage: sod <command> [options]
+const GENERAL_HELP = `Usage: sod-build <command> [options]
 
 Commands:
   build         Bundle the Zod runtime, your schemas, and the version file from
@@ -18,10 +18,10 @@ Commands:
                 For consumers that bundle their own schemas, or only need the
                 on-device Zod. No sod.config.js required.
 
-Run \`sod <command> --help\` for command-specific options.
+Run \`sod-build <command> --help\` for command-specific options.
 `;
 
-const BUILD_HELP = `Usage: sod build [options]
+const BUILD_HELP = `Usage: sod-build build [options]
 
 Bundle the consumer's Zod into a JavaScriptCore-safe IIFE (globalThis.z), the
 schemas declared in sod.config.js into schemas.bundle.js, and write
@@ -36,7 +36,7 @@ Options:
   -h, --help
 `;
 
-const BUNDLE_ZOD_HELP = `Usage: sod bundle-zod [options]
+const BUNDLE_ZOD_HELP = `Usage: sod-build bundle-zod [options]
 
 Bundle the consumer's Zod into a JavaScriptCore-safe IIFE (globalThis.z) plus a
 zod.bundle.version file.

@@ -49,7 +49,7 @@ export default {
 Run the build:
 
 ```bash
-npx sod build
+npx sod-build build
 ```
 
 This writes three files to `outDir`:
@@ -166,7 +166,7 @@ new — mixed, and invisible in the results. To move Zod versions, build a new
 
 Creating a `Sod` parses and evaluates your Zod bundle — tens of milliseconds,
 once. **Create one and keep it.** Steady-state cost per call is a JSON encode
-plus a synchronous JS call. Your Zod bundle adds ~320 KB to your app; a
+plus a synchronous JS call. Your Zod bundle adds ~450 KB to your app; a
 `JSContext` costs low-single-digit MB of memory.
 
 ## Development
