@@ -36,6 +36,11 @@ import Foundation
 /// ``register(source:)``. That applies especially when bundles are fetched at
 /// runtime rather than compiled in.
 ///
+/// Values you validate are only ever data: they reach Zod through
+/// `JSON.parse`, never as script source. Sod is client-side validation for
+/// early feedback and type safety, not an authority — anything sensitive must
+/// be validated again on the server.
+///
 /// ## Platforms
 ///
 /// iOS 15+, iPadOS 15+, macOS 12+, tvOS 15+, visionOS 1+. **Not watchOS** —
@@ -117,6 +122,11 @@ public actor Sod {
     ///
     /// For values that are already JSON — a Firestore payload, a network
     /// response — where encoding a Swift type first would just be a round trip.
+    /// The string is parsed with `JSON.parse` as data, never evaluated as code.
+    ///
+    /// - Throws: ``SodError`` when the value is invalid. ``SodRuntimeError``
+    ///   when `json` isn't valid JSON, or for the reasons
+    ///   ``validate(_:against:encoder:)`` lists.
     public func validate(json: String, against schemaName: String) throws {
         let resultJSON = try runtime.safeParse(schemaName: schemaName, jsonValue: json)
         switch try ValidationResultDecoder.decode(resultJSON) {

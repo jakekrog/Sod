@@ -89,10 +89,13 @@ extension SodError: CustomStringConvertible {
 /// a `SodRuntimeError` is a bug or a bad bundle, and conflating them turns a
 /// broken deployment into what looks like a form validation message.
 public enum SodRuntimeError: Error, Equatable, Sendable {
-    /// The embedded Zod bundle is missing from the package resources.
+    /// Never thrown. Left over from when Sod embedded Zod as a package
+    /// resource; it will be removed in the next major version.
+    @available(*, deprecated, message: "Sod no longer throws this; it will be removed in the next major version.")
     case bundleResourceMissing(String)
 
-    /// A script threw while being evaluated. Carries the JS exception's description.
+    /// A script threw while being evaluated, or `validate(json:against:)` was
+    /// given invalid JSON. Carries the JS exception's description.
     case scriptEvaluationFailed(String)
 
     /// `validate(_:against:)` named a schema no registered bundle defines.
