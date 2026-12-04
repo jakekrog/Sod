@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { afterEach, describe, expect, it } from "vitest";
@@ -56,5 +56,52 @@ describe("bundleSchemas", () => {
     expect(source).toContain("globalThis.__sodSchemas");
     expect(source).toContain("__sodSchemas.Widget");
     expect(result.sizeKB).toMatch(/^\d+\.\d$/);
+  });
+
+  it("registers a schema whose name isn't a JavaScript identifier", async () => {
+    const { configDir, outDir } = tempProject();
+
+    const result = await bundleSchemas({
+      schemas: [{ name: "Widget-V2", from: "./widget.ts", export: "Widget" }],
+      configDir,
+      outDir,
+    });
+
+    expect(readFileSync(result.schemasPath, "utf8")).toContain('__sodSchemas["Widget-V2"]');
+  });
+
+  it("rejects an export name that isn't a JavaScript identifier", async () => {
+    const { configDir, outDir } = tempProject();
+
+    await expect(
+      bundleSchemas({
+        schemas: [{ name: "Widget-V2", from: "./widget.ts", export: "Widget-V2" }],
+        configDir,
+        outDir,
+      }),
+    ).rejects.toThrow(/export "Widget-V2" is not a valid JavaScript identifier/);
+  });
+
+  it("removes its temporary directory", async () => {
+    const { configDir, outDir } = tempProject();
+    const scratch = mkdtempSync(join(tmpdir(), "sod-bundle-schemas-tmp-"));
+    tempDirs.push(scratch);
+    const previous = process.env.TMPDIR;
+    process.env.TMPDIR = scratch;
+    try {
+      await bundleSchemas({
+        schemas: [{ name: "Widget", from: "./widget.ts", export: "Widget" }],
+        configDir,
+        outDir,
+      });
+    } finally {
+      if (previous === undefined) {
+        delete process.env.TMPDIR;
+      } else {
+        process.env.TMPDIR = previous;
+      }
+    }
+
+    expect(readdirSync(scratch)).toEqual([]);
   });
 });

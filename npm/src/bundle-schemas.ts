@@ -4,7 +4,7 @@
  */
 import { build } from "esbuild";
 import { join, resolve } from "node:path";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 
 export interface SchemaEntry {
@@ -21,17 +21,23 @@ export interface SchemasBundleResult {
   sizeKB: string;
 }
 
+/** A plain JavaScript identifier, the form `import { name }` accepts. */
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
+
 function buildEntryContents(schemas: SchemaEntry[], configDir: string): string {
+  // Local bindings are numbered, so a schema name only ever appears as a string
+  // key and can be anything (`Order-V2`, `user.create`).
   const imports = schemas
-    .map((schema) => {
+    .map((schema, index) => {
       const modulePath = resolve(configDir, schema.from);
-      return `import { ${schema.export} as __sod_${schema.name} } from ${JSON.stringify(modulePath)};`;
+      return `import { ${schema.export} as __sod_${index} } from ${JSON.stringify(modulePath)};`;
     })
     .join("\n");
 
   const registrations = schemas
     .map(
-      (schema) => `globalThis.__sodSchemas[${JSON.stringify(schema.name)}] = __sod_${schema.name};`,
+      (schema, index) =>
+        `globalThis.__sodSchemas[${JSON.stringify(schema.name)}] = __sod_${index};`,
     )
     .join("\n");
 
@@ -53,26 +59,40 @@ export async function bundleSchemas(options: {
     throw new Error("sod.config.js must declare at least one schema");
   }
 
-  const tempDir = mkdtempSync(join(tmpdir(), "sod-build-"));
-  const shimPath = join(tempDir, "zodShim.js");
-  writeFileSync(shimPath, "export const z = globalThis.z;\nexport default globalThis.z;\n");
+  for (const schema of schemas) {
+    if (!IDENTIFIER.test(schema.export)) {
+      throw new Error(
+        `schema "${schema.name}": export "${schema.export}" is not a valid JavaScript identifier. ` +
+          `Declare it as { name: ${JSON.stringify(schema.name)}, from, export: "<the module's export name>" }.`,
+      );
+    }
+  }
 
-  const result = await build({
-    stdin: {
-      contents: buildEntryContents(schemas, configDir),
-      resolveDir: configDir,
-      loader: "ts",
-      sourcefile: "sod-schemas-entry.ts",
-    },
-    bundle: true,
-    write: false,
-    format: "iife",
-    platform: "neutral",
-    target: ["es2020"],
-    minify: true,
-    legalComments: "none",
-    alias: { zod: shimPath },
-  });
+  const tempDir = mkdtempSync(join(tmpdir(), "sod-build-"));
+  let result;
+  try {
+    const shimPath = join(tempDir, "zodShim.js");
+    writeFileSync(shimPath, "export const z = globalThis.z;\nexport default globalThis.z;\n");
+
+    result = await build({
+      stdin: {
+        contents: buildEntryContents(schemas, configDir),
+        resolveDir: configDir,
+        loader: "ts",
+        sourcefile: "sod-schemas-entry.ts",
+      },
+      bundle: true,
+      write: false,
+      format: "iife",
+      platform: "neutral",
+      target: ["es2020"],
+      minify: true,
+      legalComments: "none",
+      alias: { zod: shimPath },
+    });
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
 
   const [output] = result.outputFiles;
   if (output === undefined) {
