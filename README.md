@@ -146,8 +146,13 @@ verifying that a bundle is what you think it is (a content hash, a signature, a
 trusted origin) is your job, and it must happen _before_ `register(source:)`.
 This matters most if you fetch bundles at runtime.
 
-Values you validate never leave the device. JavaScriptCore runs in-process; the
-trust boundary is the same as `JSONEncoder`'s.
+Values you validate are only ever data. They reach Zod through `JSON.parse`,
+never as script source, so a hostile network response can fail validation but
+can't run code. They also never leave the device: JavaScriptCore runs
+in-process, and the trust boundary is the same as `JSONEncoder`'s.
+
+Sod is client-side validation, for early feedback and type safety. It isn't an
+authority: anything sensitive must be validated again on your server.
 
 ## Versioning
 

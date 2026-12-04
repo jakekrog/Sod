@@ -32,6 +32,12 @@ private struct User: Encodable {
     let tags: [String]?
 }
 
+/// Not JSON: if it were ever pasted into script source, it would replace
+/// `UserCreate` with a schema that accepts anything.
+private let breakout = """
+{"email":"x"}); globalThis.__sodSchemas.UserCreate = { safeParse: function () { return { success: true }; } }; (0
+"""
+
 private func makeSod() async throws -> Sod {
     try await TestFixtures.makeSod(schemaSource: userBundle)
 }
@@ -70,6 +76,21 @@ struct RegisterTests {
         await #expect(throws: SodRuntimeError.self) {
             try await sod.register(source: "(() => { var unused = 1; })();")
         }
+    }
+
+    @Test("rejects a later bundle that registers nothing")
+    func rejectsLaterEmptyBundle() async throws {
+        let sod = try await makeSod()
+        await #expect(throws: SodRuntimeError.self) {
+            try await sod.register(source: "(() => { var unused = 1; })();")
+        }
+    }
+
+    @Test("accepts re-registering the same names, last write wins")
+    func reRegisters() async throws {
+        let sod = try await makeSod()
+        try await sod.register(source: userBundle)
+        #expect(await sod.registeredSchemas == ["UserCreate", "Money"])
     }
 
     @Test("surfaces a throwing bundle as a runtime error, not a validation error")
@@ -167,22 +188,57 @@ struct ValidateTests {
         }
     }
 
-    @Test("treats a value that looks like code as data")
-    func injectionIsData() async throws {
-        // The value crosses as a JSON literal, never interpolated into an
-        // expression — a string that looks like JS must validate as a string.
+    @Test("never runs a JSON string as code")
+    func jsonIsNeverCode() async throws {
+        // Not JSON. Pasted into script source, it would close the safeParse call
+        // and replace the schema with one that accepts anything.
         let sod = try await makeSod()
-        do {
+        await #expect(throws: SodRuntimeError.self) {
+            try await sod.validate(json: breakout, against: "UserCreate")
+        }
+        // The same instance still rejects invalid data.
+        await #expect(throws: SodError.self) {
+            try await sod.validate(json: #"{"email":"nope","age":30}"#, against: "UserCreate")
+        }
+    }
+
+    @Test("leaves no side effects from a hostile JSON string")
+    func jsonHasNoSideEffects() throws {
+        let runtime = try JSRuntime()
+        try runtime.loadZod(source: try TestFixtures.zodBundle())
+        try runtime.register(source: userBundle)
+        #expect(throws: SodRuntimeError.self) {
+            try runtime.safeParse(
+                schemaName: "UserCreate",
+                jsonValue: #"{"email":"x"}); globalThis.pwned = true; (0"#
+            )
+        }
+        let pwned = try runtime.evaluate("typeof globalThis.pwned", context: "probe")
+        #expect(pwned.toString() == "undefined")
+    }
+
+    @Test("validates a string that looks like code as a string")
+    func codeLikeStringIsData() async throws {
+        let sod = try await makeSod()
+        await #expect(throws: SodError.self) {
+            // JSONEncoder escapes the payload into a valid JSON string.
+            try await sod.validate(User(email: breakout, age: 30, tags: nil), against: "UserCreate")
+        }
+        await #expect(throws: SodError.self) {
+            try await sod.validate(json: #"{"email":"nope","age":30}"#, against: "UserCreate")
+        }
+    }
+
+    @Test("treats a __proto__ key as a plain key")
+    func protoKeyIsData() async throws {
+        // In an object literal, __proto__ sets the prototype, so the fields
+        // inside it would be inherited and pass. JSON.parse makes it a key.
+        let sod = try await makeSod()
+        await #expect(throws: SodError.self) {
             try await sod.validate(
-                json: #"{"email":"\"); globalThis.pwned = true; (\"","age":30}"#,
+                json: #"{"__proto__":{"email":"a@example.com","age":30}}"#,
                 against: "UserCreate"
             )
-            Issue.record("expected a SodError for the malformed email")
-        } catch is SodError {
-            let runtime = try JSRuntime()
-            try runtime.loadZod(source: try TestFixtures.zodBundle())
-            let pwned = try runtime.evaluate("typeof globalThis.pwned", context: "probe")
-            #expect(pwned.toString() == "undefined")
         }
     }
 
@@ -200,6 +256,31 @@ struct ValidateTests {
         )
         struct Dated: Encodable { let at: Date }
         try await sod.validate(Dated(at: Date(timeIntervalSince1970: 0)), against: "Dated")
+    }
+}
+
+@Suite("isolation")
+struct IsolationTests {
+    @Test("one instance's JavaScript errors never reach another")
+    func instancesAreIsolated() async throws {
+        let failing = try await TestFixtures.makeSod()
+        let validating = try await makeSod()
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask {
+                for _ in 0 ..< 500 {
+                    _ = try? await failing.register(source: "throw new Error('boom');")
+                }
+            }
+            group.addTask {
+                for _ in 0 ..< 500 {
+                    try await validating.validate(
+                        json: #"{"email":"a@example.com","age":30}"#,
+                        against: "UserCreate"
+                    )
+                }
+            }
+            try await group.waitForAll()
+        }
     }
 }
 

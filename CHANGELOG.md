@@ -20,6 +20,28 @@ Plain SemVer. Each release records notable API changes.
   SwiftLint's official Linux image (0.65.1), and contributors install SwiftLint
   from the Brewfile.
 
+### Security
+
+- `validate(json:against:)` no longer pastes the JSON into script source. The
+  string reaches Zod as an argument, through `JSON.parse`. Before, input that
+  wasn't valid JSON could run code in the context, for example replacing a
+  schema so later validations always passed. Valid JSON with a `__proto__` key
+  set the object's prototype instead of being a plain key, on both `validate`
+  paths. Invalid JSON is still a `SodRuntimeError`.
+
+### Fixed
+
+- JavaScript exceptions are read per context. Before, they went through a slot
+  shared by every `Sod` instance, so an error in one instance could surface in
+  another running at the same time.
+- `register(source:)` rejects a bundle that adds or replaces no schema, even
+  after other bundles registered some. Re-registering the same names still works.
+
+### Deprecated
+
+- `SodRuntimeError.bundleResourceMissing`. Sod hasn't thrown it since Zod
+  stopped being embedded, and it will be removed in a later release.
+
 ## [0.2.0] — 2026-08-20
 
 ### Breaking
