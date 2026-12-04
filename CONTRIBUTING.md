@@ -117,6 +117,27 @@ feat!: require consumer-supplied Zod via sod-build
 - When shipping, rename `[Unreleased]` to `[X.Y.Z] — YYYY-MM-DD` in the release
   commit on `main`.
 
+## Deprecations
+
+Before 1.0, a minor release may break the API. Deprecate first anyway, so
+consumers get a compiler warning for at least one release before something is
+removed.
+
+Put the version in the message, worded the same way in both languages so one
+search finds them all. Neither Swift nor TypeScript has a field for a package
+version.
+
+```swift
+@available(*, deprecated, message: "Deprecated in 0.3.0: use newThing instead.")
+```
+
+```ts
+/** @deprecated Deprecated in 0.3.0: use newThing instead. */
+```
+
+List each one under **Deprecated** in the CHANGELOG. Before a breaking release,
+`grep -rn "Deprecated in" Sources npm/src` shows what can be removed.
+
 ## Releases
 
 Cutting a release:

@@ -90,8 +90,8 @@ extension SodError: CustomStringConvertible {
 /// broken deployment into what looks like a form validation message.
 public enum SodRuntimeError: Error, Equatable, Sendable {
     /// Never thrown. Left over from when Sod embedded Zod as a package
-    /// resource; it will be removed in the next major version.
-    @available(*, deprecated, message: "Sod no longer throws this; it will be removed in the next major version.")
+    /// resource, and will be removed in a later release.
+    @available(*, deprecated, message: "Deprecated in 0.3.0: Sod never throws this.")
     case bundleResourceMissing(String)
 
     /// A script threw while being evaluated, or `validate(json:against:)` was

@@ -40,7 +40,7 @@ Plain SemVer. Each release records notable API changes.
 ### Deprecated
 
 - `SodRuntimeError.bundleResourceMissing`. Sod hasn't thrown it since Zod
-  stopped being embedded; it will be removed in the next major version.
+  stopped being embedded, and it will be removed in a later release.
 
 ## [0.2.0] — 2026-08-20
 
