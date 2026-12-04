@@ -19,6 +19,9 @@ Plain SemVer. Each release records notable API changes.
 - `Package.swift` no longer depends on SwiftLintPlugins. CI lints with
   SwiftLint's official Linux image (0.65.1), and contributors install SwiftLint
   from the Brewfile.
+- The repository commits `package-lock.json`, and CI installs with `npm ci`.
+  The Release workflow sets up Node before installing and runs the typecheck and
+  tests before publishing.
 
 ## [0.2.0] — 2026-08-20
 

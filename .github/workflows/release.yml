@@ -21,17 +21,21 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Build package
-        run: npm run build --workspace sod-build
-
       - name: Set up Node
         uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
+
+      # npm ci builds sod-build in the root postinstall.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck --workspace sod-build
+
+      - name: Test
+        run: npm test
 
       - name: Publish to npm
         working-directory: npm
