@@ -6,8 +6,10 @@ Package.resolved
 
 # Build-time only, for `sod-build`. SodTests' fixtures are generated into .build/
 # by the SodTestFixtures plugin, so no built Zod is ever committed.
+# package-lock.json is committed: it pins Sod's own tooling. npm never publishes
+# it, and a pnpm or Turborepo monorepo that includes Sod reads only its own
+# root lockfile.
 node_modules/
-package-lock.json
 npm/dist/
 
 # `npm run build` output (sod.config.js's default outDir), for inspecting bundles.

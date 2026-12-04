@@ -136,8 +136,7 @@ Cutting a release:
 Trusted publishing is not available until the package exists on npm. Publish the first version locally:
 
 ```bash
-npm install
-npm run build --workspace sod-build
+npm ci
 cd npm
 npm pack --dry-run    # confirm tarball: dist/, README.md, LICENSE, package.json
 npm login             # or: export NPM_TOKEN=npm_...
@@ -152,7 +151,7 @@ is published separately — run the Release workflow after the GitHub Release is
 ## Development
 
 ```bash
-npm install         # once; swift test generates its fixtures with sod-build
+npm ci              # once; swift test generates its fixtures with sod-build
 swift test
 swiftlint lint --strict  # from the Brewfile
 npm run lint        # oxlint
@@ -161,8 +160,12 @@ npm run build       # writes the bundles to Generated/Sod/ for inspection
 ```
 
 Test fixtures aren't committed. The `SodTestFixtures` build tool plugin
-generates them during `swift test` with the Node that ran `npm install`, so
-rerun `npm install` after switching Node versions.
+generates them during `swift test` with the Node that ran `npm ci`, so rerun
+`npm ci` after switching Node versions.
+
+`package-lock.json` is committed, so `npm ci` installs exactly the versions CI
+uses. Use `npm install <package>` only to change dependencies, and commit the
+lockfile with it.
 
 ### Pre-commit hooks
 
@@ -184,7 +187,7 @@ One-time setup:
 
 ```bash
 brew bundle            # installs pre-commit and SwiftLint from Brewfile
-npm install            # required for oxlint / oxfmt hooks
+npm ci                 # required for oxlint / oxfmt hooks
 pre-commit install
 ```
 
@@ -196,11 +199,17 @@ pre-commit run --all-files
 
 See [README.md](README.md) for install and consumer build instructions.
 
-## Branch protection (recommended)
+## Branch protection
 
-On `main` and active `release/*` branches:
+Rulesets on `main` and `release/**`:
 
-- Require pull request before merging
-- Require status checks to pass (once CI exists)
-- Allow **Squash merge** and **Merge commit**
-- Disallow **Rebase and merge**
+- Changes go through pull requests, merged with **Squash** only. History stays
+  linear, and commits must be signed.
+- No force pushes or branch deletion.
+- On `main`, these checks must pass: Swift tests, npm lint, npm format, npm
+  test, npm build (Node 22, 24 and 26), Verify actions lockfile, and CodeQL's
+  Analyze (actions) and Analyze (javascript-typescript).
+
+SwiftLint and CodeQL's Analyze (swift) only run when matching files change, so
+they aren't required: a required check whose workflow is skipped stays pending
+and blocks the merge.

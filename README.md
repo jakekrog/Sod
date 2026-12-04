@@ -172,7 +172,7 @@ plus a synchronous JS call. Your Zod bundle adds ~320 KB to your app; a
 ## Development
 
 ```bash
-npm install         # once; swift test needs it (see below)
+npm ci              # once; swift test needs it (see below)
 swift test
 swiftlint lint --strict  # from the Brewfile
 npm run lint        # oxlint
@@ -182,7 +182,7 @@ pre-commit run --all-files   # optional; hooks also run on git commit
 ```
 
 Install [pre-commit](https://pre-commit.com/) once with `brew bundle &&
-pre-commit install` (after `npm install`) to run SwiftLint, oxlint, and oxfmt
+pre-commit install` (after `npm ci`) to run SwiftLint, oxlint, and oxfmt
 before each commit. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 No built Zod is committed, not even for tests. The `SodTestFixtures` build tool
